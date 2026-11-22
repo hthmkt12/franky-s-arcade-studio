@@ -1,4 +1,4 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useMatches, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
@@ -40,6 +40,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function CheckoutPage() {
   const navigate = useNavigate();
   const cart = useCart();
+  // /checkout/success/$id is a child of this route. Without an <Outlet />,
+  // the success page never renders: after Stripe redirects back, the cart
+  // is empty and this page would show "NOTHING TO CHECKOUT" instead.
+  const matches = useMatches();
+  const isSuccessPage = matches.some((m) => m.routeId === "/checkout/success/$id");
   const {
     data: products,
     isPending: productsPending,
@@ -190,6 +195,10 @@ function CheckoutPage() {
       setSubmitting(false);
     }
   };
+
+  if (isSuccessPage) {
+    return <Outlet />;
+  }
 
   if (productsError) {
     return (

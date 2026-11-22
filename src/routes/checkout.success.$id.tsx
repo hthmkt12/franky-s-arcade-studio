@@ -43,7 +43,9 @@ function SuccessPage() {
   const notFound = isError && (error as { status?: number } | null)?.status === 404;
 
   useEffect(() => {
-    if (order && typeof window !== "undefined") {
+    // Only count a purchase once the order is actually paid. A pending
+    // order that reached this page without Stripe must not count as revenue.
+    if (order && order.status === "paid" && typeof window !== "undefined") {
       const storageKey = `frankys.tracked_order.${order.id}`;
       if (!sessionStorage.getItem(storageKey)) {
         trackEvent("purchase", {
@@ -83,8 +85,15 @@ function SuccessPage() {
             style={{ fontFamily: "var(--font-arcade)" }}
           >
             <PixelHorse size={8} />
-            <h1 style={{ fontSize: 18, letterSpacing: 2 }}>★ ORDER CONFIRMED ★</h1>
+            <h1 style={{ fontSize: 18, letterSpacing: 2 }}>
+              {order.status === "paid" ? "★ ORDER CONFIRMED ★" : "★ ORDER RECEIVED ★"}
+            </h1>
             <p style={{ fontSize: 12 }}>{order.number}</p>
+            {order.status !== "paid" && (
+              <p className="text-muted" style={{ fontSize: 10 }}>
+                PAYMENT PENDING — COMPLETE PAYMENT TO CONFIRM THIS ORDER.
+              </p>
+            )}
             <p className="text-muted" style={{ fontSize: 10 }}>
               A RECEIPT WILL ARRIVE AT {order.customer.email.toUpperCase()}
             </p>

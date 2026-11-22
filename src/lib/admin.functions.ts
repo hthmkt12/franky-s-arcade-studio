@@ -9,6 +9,25 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 const StatusSchema = z.enum(["pending", "paid", "shipped", "cancelled"]);
 
+// First admin is fixed by the owner (demo/test decision 2026-11-22).
+// Only this account may claim the bootstrap admin role.
+const FIRST_ADMIN_EMAIL = (process.env.FIRST_ADMIN_EMAIL || "hthmkt1@gmail.com").toLowerCase();
+
+type RoleRowQuery = {
+  from: (table: string) => {
+    select: (columns: string) => {
+      eq: (column: string, value: string) => PromiseLike<{ data: Array<{ role: string }> | null }>;
+    };
+  };
+};
+
+async function requireAdmin(context: unknown) {
+  const { userId, supabase } = context as { userId: string; supabase: RoleRowQuery };
+  const { data } = await supabase.from("user_roles").select("role").eq("user_id", userId);
+  const roles = (data ?? []).map((r: { role: string }) => r.role);
+  if (!roles.includes("admin")) throw new Error("Not permitted: admin only");
+}
+
 export const getAdminSession = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
@@ -24,10 +43,14 @@ export const getAdminSession = createServerFn({ method: "GET" })
     };
   });
 
-/** Bootstrap: the very first signed-in account may claim admin. No-op after that. */
+/** Bootstrap: only the designated first admin may claim admin. No-op after that. */
 export const claimAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const email = (context.claims.email as string | undefined)?.toLowerCase();
+    if (email !== FIRST_ADMIN_EMAIL) {
+      return { granted: false as const, reason: "Only the designated first admin can claim admin" };
+    }
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { count, error } = await supabaseAdmin
       .from("user_roles")
@@ -47,6 +70,7 @@ export const claimAdmin = createServerFn({ method: "POST" })
 export const listOrders = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context);
     const { data: orders, error } = await context.supabase
       .from("orders")
       .select("*")
@@ -96,6 +120,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     }),
   )
   .handler(async ({ context, data }) => {
+    await requireAdmin(context);
     const updatePayload: {
       status: string;
       tracking_number?: string | null;
@@ -144,6 +169,7 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
 export const listStock = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await requireAdmin(context);
     const { data, error } = await context.supabase
       .from("products")
       .select("id, name, slug, stock_qty, in_stock, price_cents, currency")
@@ -164,6 +190,7 @@ export const updateStock = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .validator(z.object({ id: z.string().uuid(), stockQty: z.number().int().min(0).max(9999) }))
   .handler(async ({ context, data }) => {
+    await requireAdmin(context);
     // Get current stock before update to check if transitioning from 0 -> >0
     const { data: currentProduct } = await context.supabase
       .from("products")

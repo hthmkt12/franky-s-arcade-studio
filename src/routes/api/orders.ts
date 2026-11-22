@@ -6,9 +6,12 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import type { Order } from "@/lib/api/types";
+import { getShippingRate } from "@/lib/i18n";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit.server";
 
-const SHIPPING_FLAT_CENTS = 700;
+// Free shipping over €100 (10000 cents, EUR base) — must match the client
+// in src/lib/api/shop.ts computeTotals. Rates below are per-country.
+const FREE_SHIPPING_THRESHOLD_CENTS = 10000;
 
 const OrderDraftSchema = z.object({
   items: z
@@ -117,9 +120,12 @@ export const Route = createFileRoute("/api/orders")({
           }
         }
 
-        const shippingCents = subtotalCents > 0 ? SHIPPING_FLAT_CENTS : 0;
-        const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
         const currency = products[0].currency as Order["currency"];
+        const shippingCents =
+          subtotalCents > 0 && subtotalCents < FREE_SHIPPING_THRESHOLD_CENTS
+            ? getShippingRate(draft.customer.country, currency)
+            : 0;
+        const totalCents = Math.max(0, subtotalCents - discountCents + shippingCents);
 
         const itemsPayload = draft.items.map((line) => {
           const p = productById.get(line.productId)!;
@@ -226,8 +232,11 @@ export const Route = createFileRoute("/api/orders")({
           stripeSessionUrl = session.url;
         } catch (stripeErr) {
           console.error("[api/orders] Stripe session creation failed", stripeErr);
-          // Fail-closed: in production without valid key, return error
-          if (process.env.NODE_ENV === "production" && process.env.STRIPE_SECRET_KEY) {
+          // Fail-closed: in production ANY Stripe failure must be an error.
+          // The old check (`production && STRIPE_SECRET_KEY`) was wrong exactly
+          // when the key was missing, so the order was returned as 201 pending
+          // and checkout showed ORDER CONFIRMED without any payment.
+          if (process.env.NODE_ENV === "production") {
             return json(
               { code: "payment_init_failed", message: "Could not initialize payment" },
               502,

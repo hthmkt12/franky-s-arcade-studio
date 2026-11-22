@@ -102,6 +102,9 @@ describe("POST /api/webhooks/stripe", () => {
       data: {
         object: {
           client_reference_id: "order_123",
+          payment_status: "paid",
+          amount_total: 9500,
+          currency: "eur",
           customer_details: { email: "player1@arcade.shop" },
         },
       },
@@ -111,6 +114,14 @@ describe("POST /api/webhooks/stripe", () => {
     vi.doMock("@/integrations/supabase/client.server", () => ({
       supabaseAdmin: {
         from: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: { id: "order_123", total_cents: 9500, currency: "EUR", status: "pending" },
+                error: null,
+              }),
+            }),
+          }),
           insert: vi.fn().mockReturnValue({
             select: vi.fn().mockReturnValue({
               maybeSingle: vi.fn().mockResolvedValue({ data: null, error: null }),
@@ -140,6 +151,9 @@ describe("POST /api/webhooks/stripe", () => {
       data: {
         object: {
           client_reference_id: "order_456",
+          payment_status: "paid",
+          amount_total: 9500,
+          currency: "eur",
         },
       },
     });
@@ -167,6 +181,19 @@ describe("POST /api/webhooks/stripe", () => {
           }
           if (table === "orders") {
             return {
+              select: vi.fn().mockReturnValue({
+                eq: vi.fn().mockReturnValue({
+                  maybeSingle: vi.fn().mockResolvedValue({
+                    data: {
+                      id: "order_456",
+                      total_cents: 9500,
+                      currency: "EUR",
+                      status: "pending",
+                    },
+                    error: null,
+                  }),
+                }),
+              }),
               update: vi.fn().mockReturnValue({
                 eq: vi.fn().mockReturnValue({
                   select: vi.fn().mockReturnValue({
@@ -220,5 +247,89 @@ describe("POST /api/webhooks/stripe", () => {
         customerName: "Arcade Buyer",
       }),
     );
+  });
+
+  it("rejects checkout.session.completed when the paid amount does not match the order", async () => {
+    const rawPayload = JSON.stringify({
+      id: "evt_amount_mismatch_789",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          client_reference_id: "order_456",
+          payment_status: "paid",
+          amount_total: 1,
+          currency: "eur",
+        },
+      },
+    });
+    const sig = generateStripeSignature(rawPayload, secret);
+
+    vi.doMock("@/integrations/supabase/client.server", () => ({
+      supabaseAdmin: {
+        from: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: { id: "order_456", total_cents: 9500, currency: "EUR", status: "pending" },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      },
+    }));
+
+    const req = new Request("http://localhost:3000/api/webhooks/stripe", {
+      method: "POST",
+      headers: { "stripe-signature": sig },
+      body: rawPayload,
+    });
+
+    const res = await handler({ request: req } as unknown as { request: Request });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe("amount_mismatch");
+  });
+
+  it("rejects checkout.session.completed when payment_status is not paid", async () => {
+    const rawPayload = JSON.stringify({
+      id: "evt_unpaid_789",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          client_reference_id: "order_456",
+          payment_status: "unpaid",
+          amount_total: 9500,
+          currency: "eur",
+        },
+      },
+    });
+    const sig = generateStripeSignature(rawPayload, secret);
+
+    vi.doMock("@/integrations/supabase/client.server", () => ({
+      supabaseAdmin: {
+        from: vi.fn().mockReturnValue({
+          select: vi.fn().mockReturnValue({
+            eq: vi.fn().mockReturnValue({
+              maybeSingle: vi.fn().mockResolvedValue({
+                data: { id: "order_456", total_cents: 9500, currency: "EUR", status: "pending" },
+                error: null,
+              }),
+            }),
+          }),
+        }),
+      },
+    }));
+
+    const req = new Request("http://localhost:3000/api/webhooks/stripe", {
+      method: "POST",
+      headers: { "stripe-signature": sig },
+      body: rawPayload,
+    });
+
+    const res = await handler({ request: req } as unknown as { request: Request });
+    expect(res.status).toBe(400);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe("payment_not_paid");
   });
 });

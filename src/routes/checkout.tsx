@@ -92,7 +92,9 @@ function CheckoutPage() {
 
   const totals = useMemo(() => {
     if (!products) return null;
-    const base = computeTotals(cart.lines, products);
+    // Pass the customer's country so the displayed shipping matches what
+    // the server charges (free over €100, otherwise per-country rate).
+    const base = computeTotals(cart.lines, products, customer.country || "PT", "EUR");
     if (appliedPromo === "COIN10" || appliedPromo === "KONAMI") {
       const discount = Math.round(base.subtotalCents * 0.1);
       return {
@@ -118,7 +120,7 @@ function CheckoutPage() {
       };
     }
     return { ...base, discountCents: 0 };
-  }, [cart.lines, products, appliedPromo]);
+  }, [cart.lines, products, appliedPromo, customer.country]);
 
   const totalQty = cart.lines.reduce((acc, l) => acc + l.qty, 0);
   const totalCents = totals?.totalCents ?? 0;

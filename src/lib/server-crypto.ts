@@ -10,11 +10,14 @@ import crypto from "node:crypto";
 const DEV_FALLBACK_SECRET = "frankys-arcade-dev-only-secret-2026";
 
 function getSecret(): string {
-  const secret = process.env.ORDER_TOKEN_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Dedicated secret only — never fall back to SUPABASE_SERVICE_ROLE_KEY.
+  // That key bypasses RLS, so sharing it with token signing would mean
+  // leaking one secret compromises both.
+  const secret = process.env.ORDER_TOKEN_SECRET;
   if (secret) return secret;
   if (process.env.NODE_ENV === "production") {
     throw new Error(
-      "[server-crypto] ORDER_TOKEN_SECRET (or SUPABASE_SERVICE_ROLE_KEY) is not configured — refusing to sign/verify guest order tokens in production.",
+      "[server-crypto] ORDER_TOKEN_SECRET is not configured — refusing to sign/verify guest order tokens in production.",
     );
   }
   return DEV_FALLBACK_SECRET;

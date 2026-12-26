@@ -160,7 +160,7 @@ function CheckoutPage() {
   const set = <K extends keyof Customer>(k: K, v: Customer[K]) =>
     setCustomer((p) => ({ ...p, [k]: v }));
 
-  const submit = async (e: React.FormEvent) => {
+  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setTouched({
       name: true,
@@ -170,7 +170,13 @@ function CheckoutPage() {
       postalCode: true,
       country: true,
     });
-    if (!valid) return;
+    if (!valid) {
+      const firstInvalid = Object.keys(errors)[0];
+      if (firstInvalid) {
+        e.currentTarget.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
+      }
+      return;
+    }
     setSubmitting(true);
     setError(null);
     try {
@@ -237,7 +243,7 @@ function CheckoutPage() {
   return (
     <div className="flex-1 bg-cream">
       <div className="max-w-5xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-[1fr_320px] gap-6">
-        <form onSubmit={submit} className="flex flex-col gap-4">
+        <form noValidate onSubmit={submit} className="flex flex-col gap-4">
           <h1
             className="border-b border-ink pb-3"
             style={{ fontFamily: "var(--font-arcade)", fontSize: 18, letterSpacing: 2 }}
@@ -247,6 +253,7 @@ function CheckoutPage() {
 
           <Field
             label="NAME"
+            name="name"
             value={customer.name}
             onChange={(v) => set("name", v)}
             error={touched.name ? errors.name : undefined}
@@ -257,6 +264,7 @@ function CheckoutPage() {
           <Field
             label="EMAIL"
             type="email"
+            name="email"
             value={customer.email}
             onChange={(v) => set("email", v)}
             error={touched.email ? errors.email : undefined}
@@ -267,6 +275,7 @@ function CheckoutPage() {
           />
           <Field
             label="ADDRESS"
+            name="address"
             value={customer.address}
             onChange={(v) => set("address", v)}
             error={touched.address ? errors.address : undefined}
@@ -277,6 +286,7 @@ function CheckoutPage() {
           <div className="grid grid-cols-2 gap-3">
             <Field
               label="CITY"
+              name="city"
               value={customer.city}
               onChange={(v) => set("city", v)}
               error={touched.city ? errors.city : undefined}
@@ -286,6 +296,7 @@ function CheckoutPage() {
             />
             <Field
               label="POSTAL"
+              name="postalCode"
               value={customer.postalCode}
               onChange={(v) => set("postalCode", v)}
               error={touched.postalCode ? errors.postalCode : undefined}
@@ -295,7 +306,8 @@ function CheckoutPage() {
             />
           </div>
           <Field
-            label="COUNTRY (2)"
+            label="COUNTRY CODE (E.G. PT)"
+            name="country"
             value={customer.country}
             onChange={(v) => set("country", v.toUpperCase())}
             error={touched.country ? errors.country : undefined}
@@ -315,7 +327,7 @@ function CheckoutPage() {
 
           <button
             type="submit"
-            disabled={!valid || submitting}
+            disabled={submitting}
             className="bg-buy text-white py-4 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed font-bold transition-all min-h-[48px]"
             style={{ fontFamily: "var(--font-arcade)", fontSize: 14, letterSpacing: 2 }}
           >
@@ -368,10 +380,11 @@ function CheckoutPage() {
             <div className="flex gap-2">
               <input
                 type="text"
+                aria-label="Arcade cheat code"
                 placeholder="E.G. COIN10 / KONAMI"
                 value={promoCode}
                 onChange={(e) => setPromoCode(e.target.value.toUpperCase())}
-                className="flex-1 border-2 border-ink rounded-btn px-3 py-2 bg-white text-ink text-sm uppercase shadow-arcade-sm focus:outline-hidden"
+                className="flex-1 min-w-0 border-2 border-ink rounded-btn px-3 py-2 bg-white text-ink text-sm uppercase shadow-arcade-sm"
                 style={{ fontFamily: "var(--font-sans)", fontSize: 13, fontWeight: 700 }}
               />
               <button
@@ -392,6 +405,7 @@ function CheckoutPage() {
 
 function Field({
   label,
+  name,
   value,
   onChange,
   onBlur,
@@ -402,6 +416,7 @@ function Field({
   inputMode,
 }: {
   label: string;
+  name: string;
   value: string;
   onChange: (v: string) => void;
   onBlur?: () => void;
@@ -418,6 +433,9 @@ function Field({
       </span>
       <input
         required
+        name={name}
+        aria-invalid={Boolean(error)}
+        aria-describedby={error ? `${name}-error` : undefined}
         type={type}
         value={value}
         maxLength={maxLength}
@@ -425,14 +443,15 @@ function Field({
         inputMode={inputMode}
         onChange={(e) => onChange(e.target.value)}
         onBlur={onBlur}
-        className={`border-2 rounded-btn px-3 py-2.5 bg-white text-ink transition-colors focus:outline-hidden focus:border-ink shadow-arcade-sm ${
+        className={`border-2 rounded-btn px-3 py-2.5 bg-white text-ink transition-colors shadow-arcade-sm ${
           error ? "border-destructive bg-destructive/5" : "border-ink"
         }`}
         style={{ fontFamily: "var(--font-sans)", fontSize: 15 }}
       />
       {error && (
         <span
-          style={{ fontFamily: "var(--font-arcade)", fontSize: 9 }}
+          id={`${name}-error`}
+          style={{ fontFamily: "var(--font-arcade)", fontSize: 10 }}
           className="text-destructive font-bold"
         >
           ! {error}

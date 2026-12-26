@@ -51,9 +51,8 @@ export const Route = createFileRoute("/api/products")({
 
         const { data, error } = await supabase
           .from("products")
-          .select(
-            "id, slug, name, color_hex, price_cents, currency, sizes, in_stock, stock_qty, description, materials, image_key, image_alt, sort_order, created_at",
-          )
+          // "*" keeps the catalog up even where the `category` migration has not run yet.
+          .select("*")
           .order("sort_order", { ascending: true });
 
         if (error) {

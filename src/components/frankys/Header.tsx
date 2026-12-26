@@ -19,39 +19,15 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
-  const [currency, setCurrency] = useState<"EUR" | "USD" | "GBP">("EUR");
 
   useEffect(() => {
     setMounted(true);
     setIsMuted(arcadeAudio.getMuted());
-    try {
-      const savedCur = localStorage.getItem("frankys.currency") as "EUR" | "USD" | "GBP";
-      if (savedCur) setCurrency(savedCur);
-    } catch {
-      // localStorage may be unavailable (private mode/SSR); ignore.
-    }
   }, []);
 
   const handleToggleAudio = () => {
     const muted = arcadeAudio.toggleMute();
     setIsMuted(muted);
-  };
-
-  const handleToggleCurrency = () => {
-    arcadeAudio.playBeep(440);
-    const nextCur: Record<"EUR" | "USD" | "GBP", "EUR" | "USD" | "GBP"> = {
-      EUR: "USD",
-      USD: "GBP",
-      GBP: "EUR",
-    };
-    const next = nextCur[currency];
-    setCurrency(next);
-    try {
-      localStorage.setItem("frankys.currency", next);
-      window.dispatchEvent(new Event("frankys.currency.changed"));
-    } catch {
-      // localStorage may be unavailable (private mode/SSR); ignore.
-    }
   };
 
   return (
@@ -111,16 +87,6 @@ export function Header() {
         </Link>
 
         <div className="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            onClick={handleToggleCurrency}
-            title="Switch Currency (EUR / USD / GBP)"
-            className="px-2.5 h-11 min-w-[44px] border-2 border-ink rounded-btn bg-cream shadow-arcade-sm arcade-btn-active hover:bg-marquee transition-all flex items-center justify-center font-bold"
-            style={{ fontFamily: "var(--font-arcade)", fontSize: 9 }}
-          >
-            {currency}
-          </button>
-
           <button
             type="button"
             onClick={handleToggleAudio}

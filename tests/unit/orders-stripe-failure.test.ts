@@ -23,7 +23,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
               price_cents: 4500,
               currency: "EUR",
               in_stock: true,
-              sizes: ["M"],
+              sizes: ["M", "XL"],
             },
           ],
           error: null,
@@ -63,12 +63,12 @@ describe("POST /api/orders payment init", () => {
   });
 
   const handler = Route.options.server!.handlers!.POST!;
-  const post = () =>
+  const post = (size = "M") =>
     handler({
       request: new Request("http://localhost:3000/api/orders", {
         method: "POST",
         body: JSON.stringify({
-          items: [{ productId, size: "M", qty: 2 }],
+          items: [{ productId, size, qty: 2 }],
           customer: {
             name: "Player One",
             email: "player1@arcade.shop",
@@ -101,5 +101,10 @@ describe("POST /api/orders payment init", () => {
     expect(res.status).toBe(201);
     expect(rpc).not.toHaveBeenCalledWith("release_order_tx", expect.anything());
     await vi.waitFor(() => expect(sendEmail).toHaveBeenCalledOnce());
+  });
+
+  it("accepts an XL order", async () => {
+    createStripeSession.mockResolvedValue({ id: "cs_1", url: "https://checkout.stripe.com/x" });
+    expect((await post("XL")).status).toBe(201);
   });
 });

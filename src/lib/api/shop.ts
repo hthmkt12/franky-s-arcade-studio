@@ -8,7 +8,9 @@
 import { apiFetch } from "./client";
 import { resolveProductImage } from "./product-images";
 import type { CartLine, Currency, Order, OrderDraft, Product } from "./types";
-import { convertPrice, CURRENCY_SYMBOLS, getShippingRate } from "../i18n";
+import { convertPrice, getShippingRate } from "../i18n";
+
+export { formatPrice } from "../i18n";
 
 const SHIPPING_FLAT_CENTS = 700;
 
@@ -81,9 +83,4 @@ export async function createOrder(draft: OrderDraft): Promise<Order> {
 export async function getOrder(id: string, token?: string): Promise<Order> {
   const query = token ? `?token=${encodeURIComponent(token)}` : "";
   return apiFetch<Order>(`/orders/${id}${query}`);
-}
-
-export function formatPrice(cents: number, currency: Currency = "EUR"): string {
-  const symbol = CURRENCY_SYMBOLS[currency] ?? "€";
-  return `${symbol}${(cents / 100).toFixed(0)}`;
 }

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect x="24" y="24" width="464" height="464" rx="24" fill="#f3e5df" stroke="#525252" stroke-width="8" stroke-dasharray="24 16"/>
+  <path fill="#525252" d="M192 112h128v32H192zM160 144h48v48h-48zM304 144h48v80h-48zM272 224h48v32h-48zM232 256h48v48h-48zM232 328h48v40h-48z"/>
+  <text x="256" y="440" text-anchor="middle" font-family="monospace" font-size="44" font-weight="700" fill="#525252">PHOTO SOON</text>
+</svg>

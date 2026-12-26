@@ -6,7 +6,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import type { Order } from "@/lib/api/types";
-import { getShippingRate } from "@/lib/i18n";
+import { formatPrice, getShippingRate } from "@/lib/i18n";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit.server";
 
 // Free shipping over €100 (10000 cents, EUR base) — must match the client
@@ -18,7 +18,7 @@ const OrderDraftSchema = z.object({
     .array(
       z.object({
         productId: z.string().uuid(),
-        size: z.enum(["S", "M", "L", "ONE"]),
+        size: z.enum(["S", "M", "L", "XL", "ONE"]),
         qty: z.number().int().positive().max(20),
       }),
     )
@@ -238,16 +238,13 @@ export const Route = createFileRoute("/api/orders")({
                   name: p.name,
                   size: line.size,
                   qty: line.qty,
-                  price: `${p.currency === "EUR" ? "€" : "$"}${(p.price_cents / 100).toFixed(0)}`,
+                  price: formatPrice(p.price_cents, currency),
                 };
               }),
-              subtotal: `${currency === "EUR" ? "€" : "$"}${(subtotalCents / 100).toFixed(0)}`,
-              discount:
-                discountCents > 0
-                  ? `${currency === "EUR" ? "€" : "$"}${(discountCents / 100).toFixed(0)}`
-                  : undefined,
-              shipping: `${currency === "EUR" ? "€" : "$"}${(shippingCents / 100).toFixed(0)}`,
-              total: `${currency === "EUR" ? "€" : "$"}${(totalCents / 100).toFixed(0)}`,
+              subtotal: formatPrice(subtotalCents, currency),
+              discount: discountCents > 0 ? formatPrice(discountCents, currency) : undefined,
+              shipping: formatPrice(shippingCents, currency),
+              total: formatPrice(totalCents, currency),
               trackingUrl,
             });
           })

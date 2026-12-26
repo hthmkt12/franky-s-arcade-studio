@@ -2,7 +2,7 @@
 
 ## System Overview
 
-Franky's Arcade Studio is a full-stack e-commerce web application inspired by retro arcade aesthetics (cream paper background `#f3e5df`, thick pixel borders, black-and-white checkerboard patterns, signal-orange `#faa21f` marquee, and punchy green `#128e44` buy accents). It sells handmade merino wool caps from Portugal.
+Franky's Arcade Studio is a full-stack e-commerce web application inspired by retro arcade aesthetics (cream paper background `#f3e5df`, thick pixel borders, black-and-white checkerboard patterns, signal-orange `#faa21f` marquee, and punchy green `#0e7437` buy accents). It sells handmade merino wool caps from Portugal.
 
 The application runs on TanStack Start (Nitro server runtime) with React 19, TypeScript, TanStack Router (file-based routing), TanStack Query, Tailwind CSS v4, and Supabase for database storage and transactions.
 

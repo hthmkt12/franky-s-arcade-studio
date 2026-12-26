@@ -65,14 +65,14 @@ export async function sendRestockAlertEmail(
       </div>
 
       <div style="margin-bottom: 20px; text-align: center;">
-        <h2 style="font-size: 16px; margin: 0 0 8px 0; color: #128e44;">★ 1-UP! ITEM RESTOCKED ★</h2>
+        <h2 style="font-size: 16px; margin: 0 0 8px 0; color: #0e7437;">★ 1-UP! ITEM RESTOCKED ★</h2>
         <p style="font-size: 14px; line-height: 1.4; margin: 0;">
           Great news! <strong>${data.productName}</strong> has been freshly knitted and is back in stock at the studio.
         </p>
       </div>
 
       <div style="text-align: center; margin: 24px 0;">
-        <a href="${data.productUrl}" style="display: inline-block; background-color: #128e44; color: #f3e5df; padding: 12px 24px; text-decoration: none; font-weight: bold; border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; font-size: 13px; letter-spacing: 1px;">
+        <a href="${data.productUrl}" style="display: inline-block; background-color: #0e7437; color: #f3e5df; padding: 12px 24px; text-decoration: none; font-weight: bold; border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; font-size: 13px; letter-spacing: 1px;">
           GRAB YOUR CAP NOW →
         </a>
       </div>
@@ -124,7 +124,7 @@ export async function sendOrderShippedEmail(
       </div>
 
       <div style="margin-bottom: 20px;">
-        <h2 style="font-size: 16px; margin: 0 0 8px 0; color: #128e44;">LEVEL UP! ORDER DISPATCHED: ${data.orderNumber}</h2>
+        <h2 style="font-size: 16px; margin: 0 0 8px 0; color: #0e7437;">LEVEL UP! ORDER DISPATCHED: ${data.orderNumber}</h2>
         <p style="font-size: 14px; line-height: 1.4; margin: 0;">
           Player 1 <strong>${data.customerName}</strong>, your caps have departed the Portugal studio and are en route!
         </p>
@@ -228,7 +228,7 @@ export async function sendOrderConfirmationEmail(
         </div>
         ${
           data.discount
-            ? `<div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; color: #128e44; font-weight: bold;">
+            ? `<div style="display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 13px; color: #0e7437; font-weight: bold;">
           <span>CHEAT CODE (10% OFF):</span>
           <span>-${data.discount}</span>
         </div>`
@@ -245,7 +245,7 @@ export async function sendOrderConfirmationEmail(
       </div>
 
       <div style="text-align: center;">
-        <a href="${data.trackingUrl}" style="display: inline-block; background-color: #128e44; color: #f3e5df; padding: 12px 24px; text-decoration: none; font-weight: bold; border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; font-size: 13px; letter-spacing: 1px;">
+        <a href="${data.trackingUrl}" style="display: inline-block; background-color: #0e7437; color: #f3e5df; padding: 12px 24px; text-decoration: none; font-weight: bold; border: 2px solid #000000; box-shadow: 2px 2px 0 #000000; font-size: 13px; letter-spacing: 1px;">
           VIEW LIVE RECEIPT →
         </a>
       </div>

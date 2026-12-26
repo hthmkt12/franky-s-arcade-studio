@@ -15,6 +15,7 @@ export default tseslint.config(
       ".tanstack",
       ".wrangler",
       ".lovable",
+      ".claude",
       "node_modules",
       "src/routeTree.gen.ts",
     ],

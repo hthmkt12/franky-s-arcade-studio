@@ -35,6 +35,6 @@
   - Cream Paper: `#f3e5df` (`var(--cream)`)
   - Ink / Pixel Black: `#0f0f11` (`var(--ink)`)
   - Signal Orange Marquee: `#faa21f` (`var(--marquee)`)
-  - Buy Green: `#128e44` (`var(--buy)`)
+  - Buy Green: `#0e7437` (`var(--buy)`)
 - **Borders & Shadows**: Strict 1px / 2px pixel borders (`arcade-bevel`, `border-ink`), no soft blur dropshadows.
 - **Typography**: Header text in `var(--font-arcade)`, body numeric / tabular text in `VT323, monospace`.

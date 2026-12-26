@@ -87,7 +87,7 @@ function CartPage() {
                     loading="lazy"
                   />
                   <div
-                    className="flex-1 flex flex-col gap-1"
+                    className="flex-1 min-w-0 flex flex-col gap-1"
                     style={{ fontFamily: "var(--font-arcade)", fontSize: 10 }}
                   >
                     <Link
@@ -98,10 +98,10 @@ function CartPage() {
                       {it.product.name}
                     </Link>
                     <span className="text-muted">SIZE {it.size}</span>
-                    <div className="flex items-center gap-1 mt-1">
+                    <div className="flex flex-wrap items-center gap-1 mt-1">
                       <button
                         onClick={() => cart.updateQty(it.productId, it.size, it.qty - 1)}
-                        className="w-7 h-7 border border-pixel rounded-btn arcade-bevel"
+                        className="w-11 h-11 border border-pixel rounded-btn arcade-bevel"
                         aria-label="Decrease"
                       >
                         −
@@ -116,14 +116,14 @@ function CartPage() {
                         onClick={() =>
                           cart.updateQty(it.productId, it.size, Math.min(9, it.qty + 1))
                         }
-                        className="w-7 h-7 border border-pixel rounded-btn arcade-bevel"
+                        className="w-11 h-11 border border-pixel rounded-btn arcade-bevel"
                         aria-label="Increase"
                       >
                         +
                       </button>
                       <button
                         onClick={() => cart.removeItem(it.productId, it.size)}
-                        className="ml-2 px-2 h-7 border border-pixel rounded-btn arcade-bevel"
+                        className="px-2 h-11 border border-pixel rounded-btn arcade-bevel"
                         style={{ fontSize: 9 }}
                       >
                         REMOVE

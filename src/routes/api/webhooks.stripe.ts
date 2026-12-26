@@ -12,6 +12,8 @@
 // process the event again instead of the order being stuck pending forever.
 
 import { createFileRoute } from "@tanstack/react-router";
+import type { Currency } from "@/lib/api/types";
+import { formatPrice } from "@/lib/i18n";
 import { stripe } from "@/lib/stripe.server";
 
 function json(body: unknown, status = 200): Response {
@@ -158,7 +160,7 @@ export const Route = createFileRoute("/api/webhooks/stripe")({
               const origin = new URL(request.url).origin;
               const trackingUrl = `${origin}/checkout/success/${updatedOrder.id}?token=${guestToken}`;
 
-              const currencySym = updatedOrder.currency === "EUR" ? "€" : "$";
+              const currency = updatedOrder.currency as Currency;
               try {
                 await sendOrderConfirmationEmail({
                   to: updatedOrder.customer_email,
@@ -176,12 +178,12 @@ export const Route = createFileRoute("/api/webhooks/stripe")({
                       name: it.product_name,
                       size: it.size,
                       qty: it.qty,
-                      price: `${currencySym}${(it.unit_price_cents / 100).toFixed(0)}`,
+                      price: formatPrice(it.unit_price_cents, currency),
                     }),
                   ),
-                  subtotal: `${currencySym}${(updatedOrder.subtotal_cents / 100).toFixed(0)}`,
-                  shipping: `${currencySym}${(updatedOrder.shipping_cents / 100).toFixed(0)}`,
-                  total: `${currencySym}${(updatedOrder.total_cents / 100).toFixed(0)}`,
+                  subtotal: formatPrice(updatedOrder.subtotal_cents, currency),
+                  shipping: formatPrice(updatedOrder.shipping_cents, currency),
+                  total: formatPrice(updatedOrder.total_cents, currency),
                   trackingUrl,
                 });
               } catch (emailErr) {

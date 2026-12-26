@@ -115,14 +115,14 @@ export function CartDrawer() {
         className="w-full max-w-md bg-cream border-l-2 border-ink flex flex-col shadow-arcade-modal"
         style={{ fontFamily: "var(--font-arcade)" }}
       >
-        <div className="bg-marquee border-b-2 border-ink flex items-center justify-between px-4 h-12">
+        <div className="bg-marquee border-b-2 border-ink flex items-center justify-between px-4 h-14">
           <span style={{ fontSize: 11, fontWeight: 700 }} className="text-ink tracking-wider">
             ★ YOUR CART [{cart.itemCount}]
           </span>
           <button
             onClick={cart.close}
             aria-label="Close cart"
-            className="w-8 h-8 rounded-btn border-2 border-ink bg-cream text-ink font-bold shadow-arcade-sm arcade-btn-active flex items-center justify-center text-xs hover:bg-ink hover:text-cream"
+            className="w-11 h-11 rounded-btn border-2 border-ink bg-cream text-ink font-bold shadow-arcade-sm arcade-btn-active flex items-center justify-center text-xs hover:bg-ink hover:text-cream"
           >
             ✕
           </button>
@@ -177,15 +177,15 @@ export function CartDrawer() {
                     className="w-14 h-14 object-contain border-2 border-ink rounded-btn bg-white/60 p-1"
                     loading="lazy"
                   />
-                  <div className="flex-1 flex flex-col gap-1" style={{ fontSize: 10 }}>
+                  <div className="flex-1 min-w-0 flex flex-col gap-1" style={{ fontSize: 10 }}>
                     <span style={{ fontWeight: 700 }} className="truncate max-w-[180px]">
                       {it.product.name}
                     </span>
                     <span className="text-muted font-bold text-[9px]">SIZE: {it.size}</span>
-                    <div className="flex items-center gap-1.5 mt-0.5">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
                       <button
                         onClick={() => cart.updateQty(it.productId, it.size, it.qty - 1)}
-                        className="w-7 h-7 border-2 border-ink rounded-btn shadow-arcade-sm arcade-btn-active bg-cream hover:bg-marquee flex items-center justify-center font-bold"
+                        className="w-11 h-11 border-2 border-ink rounded-btn shadow-arcade-sm arcade-btn-active bg-cream hover:bg-marquee flex items-center justify-center font-bold"
                         aria-label={`Decrease quantity of ${it.product.name}`}
                       >
                         −
@@ -200,14 +200,14 @@ export function CartDrawer() {
                         onClick={() =>
                           cart.updateQty(it.productId, it.size, Math.min(9, it.qty + 1))
                         }
-                        className="w-7 h-7 border-2 border-ink rounded-btn shadow-arcade-sm arcade-btn-active bg-cream hover:bg-marquee flex items-center justify-center font-bold"
+                        className="w-11 h-11 border-2 border-ink rounded-btn shadow-arcade-sm arcade-btn-active bg-cream hover:bg-marquee flex items-center justify-center font-bold"
                         aria-label={`Increase quantity of ${it.product.name}`}
                       >
                         +
                       </button>
                       <button
                         onClick={() => handleRemove(it.productId, it.size)}
-                        className="ml-auto px-2 h-7 border border-destructive text-destructive rounded-btn hover:bg-destructive hover:text-white transition-colors flex items-center justify-center font-bold"
+                        className="ml-auto px-2 h-11 border border-destructive text-destructive rounded-btn hover:bg-destructive hover:text-white transition-colors flex items-center justify-center font-bold"
                         style={{ fontSize: 8 }}
                         aria-label={`Remove ${it.product.name} from cart`}
                       >
@@ -293,7 +293,7 @@ function FreeShippingBar({ subtotalCents }: { subtotalCents: number }) {
         <span className={unlocked ? "text-buy font-bold" : "text-muted"}>
           {unlocked
             ? "UNLOCKED ✓"
-            : `€${((thresholdCents - remainingCents) / 100).toFixed(0)} / €${(thresholdCents / 100).toFixed(0)}`}
+            : `${formatPrice(thresholdCents - remainingCents)} / ${formatPrice(thresholdCents)}`}
         </span>
       </div>
       <div

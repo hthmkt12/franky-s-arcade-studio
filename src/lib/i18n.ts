@@ -18,6 +18,12 @@ export function convertPrice(centsEUR: number, targetCurrency: Currency = "EUR")
   return Math.round(centsEUR * rate);
 }
 
+/** Whole amounts drop the decimals; anything else shows cents so totals add up. */
+export function formatPrice(cents: number, currency: Currency = "EUR"): string {
+  const symbol = CURRENCY_SYMBOLS[currency] ?? "€";
+  return `${symbol}${(cents / 100).toFixed(cents % 100 === 0 ? 0 : 2)}`;
+}
+
 export function getShippingRate(countryCode: string, currency: Currency = "EUR"): number {
   const code = countryCode.trim().toUpperCase();
   let baseEur = 1500; // default international: €15

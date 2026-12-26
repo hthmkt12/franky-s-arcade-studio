@@ -32,7 +32,7 @@ export function ViewModeToggle({
             type="button"
             onClick={() => set(m)}
             aria-pressed={active}
-            className={`px-3 h-8 border-r border-ink last:border-r-0 transition-colors ${
+            className={`px-3 h-11 focus-visible:outline-current focus-visible:-outline-offset-4 border-r border-ink last:border-r-0 transition-colors ${
               active ? "bg-ink text-cream" : "bg-cream text-ink hover:bg-marquee"
             }`}
           >

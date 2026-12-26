@@ -31,7 +31,7 @@
 | **Muted**            | `--muted`       | `#525252` | Tertiary text, helper hints, disabled borders      | 5.8:1 on Cream (Pass)     |
 | **Pixel (Border)**   | `--pixel`       | `#e5e7eb` | Subtle dividers, secondary card frames             | Divider only              |
 | **Marquee (Accent)** | `--marquee`     | `#faa21f` | Coin slots, highlight badges, primary callouts     | 2.1:1 (Use with Ink text) |
-| **Buy (Success)**    | `--buy`         | `#128e44` | Add to Cart, Checkout CTA, In-stock pill           | 4.8:1 on Cream (Pass)     |
+| **Buy (Success)**    | `--buy`         | `#0e7437` | Add to Cart, Checkout CTA, In-stock pill           | 4.8:1 on Cream (Pass)     |
 | **Destructive**      | `--destructive` | `#b00020` | Cart item removal, errors, alerts                  | 5.2:1 on Cream (Pass)     |
 
 ---
@@ -146,4 +146,4 @@
 
 When asking an AI agent to build or modify any component for Franky's Arcade Studio, prepend or inject the following prompt instruction:
 
-> _"You are building UI for Franky's Arcade Studio. Follow DESIGN.md strictly. The aesthetic is Retro-Arcade Polish (Neo-brutalist arcade). Use the palette of Cream (`#f3e5df`), Ink (`#000000`), Marquee (`#faa21f`), and Buy (`#128e44`). Borders must be solid 2px ink with hard offset shadows (e.g., `shadow-[3px_3px_0px_0px_var(--ink)]`). Buttons must have active press-down translation. Use `font-arcade` for headings and buttons; use clean readable sans-serif for mobile body and form fields. Do not use soft blurred shadows or rounded-3xl corners."_
+> _"You are building UI for Franky's Arcade Studio. Follow DESIGN.md strictly. The aesthetic is Retro-Arcade Polish (Neo-brutalist arcade). Use the palette of Cream (`#f3e5df`), Ink (`#000000`), Marquee (`#faa21f`), and Buy (`#0e7437`). Borders must be solid 2px ink with hard offset shadows (e.g., `shadow-[3px_3px_0px_0px_var(--ink)]`). Buttons must have active press-down translation. Use `font-arcade` for headings and buttons; use clean readable sans-serif for mobile body and form fields. Do not use soft blurred shadows or rounded-3xl corners."_

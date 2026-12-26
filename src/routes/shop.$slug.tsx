@@ -191,15 +191,17 @@ function ProductPage() {
               </button>
             )}
 
-            <button
-              type="button"
-              onClick={() => openArModal({ name: product.name, image: product.image.url })}
-              className="bg-cream border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active hover:bg-marquee transition-all"
-              style={{ fontFamily: "var(--font-arcade)", fontSize: 10, letterSpacing: 2 }}
-              aria-label={`Try ${product.name} in AR`}
-            >
-              TRY IN [AR]
-            </button>
+            {(product.category ?? "caps") === "caps" && (
+              <button
+                type="button"
+                onClick={() => openArModal({ name: product.name, image: product.image.url })}
+                className="bg-cream border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active hover:bg-marquee transition-all"
+                style={{ fontFamily: "var(--font-arcade)", fontSize: 10, letterSpacing: 2 }}
+                aria-label={`Try ${product.name} in AR`}
+              >
+                TRY IN [AR]
+              </button>
+            )}
           </div>
         </div>
 

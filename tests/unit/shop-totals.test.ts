@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { resolveProductImage } from "@/lib/api/product-images";
 import { computeTotals, formatPrice } from "@/lib/api/shop";
 import type { CartLine, Product } from "@/lib/api/types";
 
@@ -120,5 +121,18 @@ describe("computeTotals & shop calculations", () => {
     expect(formatPrice(4500, "EUR")).toBe("€45");
     expect(formatPrice(5000, "USD")).toBe("$50");
     expect(formatPrice(6500, "GBP")).toBe("£65");
+  });
+
+  it("keeps cents so a discounted order adds up on screen", () => {
+    // €65 - 10% + €5 shipping
+    expect(formatPrice(650)).toBe("€6.50");
+    expect(formatPrice(6350)).toBe("€63.50");
+  });
+
+  it("never shows another product's photo for an unknown image key", () => {
+    const placeholder = resolveProductImage("asset:hoodie-black");
+    for (const key of ["black", "green", "ochre", "navy", "red"]) {
+      expect(placeholder).not.toBe(resolveProductImage(`asset:${key}`));
+    }
   });
 });

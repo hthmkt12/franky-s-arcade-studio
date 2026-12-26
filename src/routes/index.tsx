@@ -258,8 +258,8 @@ function LandingPage() {
                     />
                   </div>
                   <div
-                    className="border-t border-pixel px-3 py-2 flex justify-between"
-                    style={{ fontSize: 10 }}
+                    className="border-t border-pixel px-3 py-2 flex justify-between gap-2"
+                    style={{ fontSize: 18 }}
                   >
                     <span style={{ fontWeight: 700 }}>{p.name}</span>
                     <span>{formatPrice(p.priceCents, p.currency)}</span>

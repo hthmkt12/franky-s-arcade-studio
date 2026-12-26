@@ -371,7 +371,7 @@ export function PixelRunnerModal({ isOpen, onClose }: PixelRunnerProps) {
                     key={item.id}
                     className="flex justify-between items-center px-2 py-1 border-b border-pixel/30 last:border-0"
                     style={{
-                      color: idx === 0 ? "#faa21f" : idx === 1 ? "#128e44" : "#111",
+                      color: idx === 0 ? "#faa21f" : idx === 1 ? "#0e7437" : "#111",
                       fontWeight: idx < 3 ? 700 : 400,
                     }}
                   >

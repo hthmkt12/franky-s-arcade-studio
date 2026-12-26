@@ -55,7 +55,7 @@
   --muted: #525252;
   --pixel: #e5e7eb;
   --marquee: #faa21f;
-  --buy: #128e44;
+  --buy: #0e7437;
   --background: var(--cream);
   --foreground: var(--ink);
 }
@@ -228,7 +228,7 @@
 /* Arcade focus ring — visible for keyboard users on every interactive element */
 @layer base {
   :where(a, button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid var(--marquee);
+    outline: 2px solid var(--ink);
     outline-offset: 2px;
     border-radius: var(--radius-btn);
   }

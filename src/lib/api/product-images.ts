@@ -8,6 +8,7 @@ import hatGreen from "@/assets/hat-green.png";
 import hatOchre from "@/assets/hat-ochre.png";
 import hatNavy from "@/assets/hat-navy.png";
 import hatRed from "@/assets/hat-red.png";
+import noPhoto from "@/assets/no-photo.svg";
 
 const ASSETS: Record<string, string> = {
   black: hatBlack,
@@ -15,12 +16,10 @@ const ASSETS: Record<string, string> = {
   ochre: hatOchre,
   navy: hatNavy,
   red: hatRed,
-  "hoodie-black": hatBlack,
-  "tote-cream": hatOchre,
-  "pin-coin": hatRed,
 };
 
-const FALLBACK = hatBlack;
+// Never fall back to another product's photo: shoppers would see the wrong item.
+const FALLBACK = noPhoto;
 
 export function resolveProductImage(url: string): string {
   if (!url.startsWith("asset:")) return url;

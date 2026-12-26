@@ -211,12 +211,12 @@ export function PixelRunnerModal({ isOpen, onClose }: PixelRunnerProps) {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/70 backdrop-blur-xs">
       <div
-        className="max-w-md w-full bg-cream border-2 border-ink rounded-card p-6 arcade-bevel flex flex-col gap-4"
+        className="max-w-md w-full max-h-full overflow-y-auto bg-cream border-2 border-ink rounded-card p-6 arcade-bevel flex flex-col gap-4"
         style={{ fontFamily: "var(--font-arcade)" }}
       >
         {/* Header & Tabs */}
-        <div className="flex justify-between items-center border-b border-ink pb-3">
-          <div className="flex gap-2">
+        <div className="flex justify-between items-start gap-2 border-b border-ink pb-3">
+          <div className="flex flex-wrap gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setActiveTab("game")}
@@ -243,7 +243,8 @@ export function PixelRunnerModal({ isOpen, onClose }: PixelRunnerProps) {
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-btn border border-ink flex items-center justify-center bg-cream hover:bg-ink hover:text-cream text-xs"
+            aria-label="Close"
+            className="w-11 h-11 shrink-0 rounded-btn border border-ink flex items-center justify-center bg-cream hover:bg-ink hover:text-cream text-xs"
           >
             ✕
           </button>

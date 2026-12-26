@@ -316,11 +316,11 @@ export function ArModal() {
     >
       <div
         ref={panelRef}
-        className="relative w-full max-w-md bg-cream border-2 border-ink rounded-card arcade-bevel animate-scale-in"
+        className="relative w-full max-w-md max-h-full overflow-y-auto bg-cream border-2 border-ink rounded-card arcade-bevel animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex items-center justify-between border-b-2 border-ink px-3 py-2"
+          className="sticky top-0 z-20 bg-cream flex items-center justify-between border-b-2 border-ink px-3 py-1"
           style={{ fontSize: 10, letterSpacing: 2 }}
         >
           <span>◉ AR VIEWER — BETA</span>
@@ -328,7 +328,7 @@ export function ArModal() {
             type="button"
             onClick={handleClose}
             aria-label="Close"
-            className="w-7 h-7 border border-ink rounded-btn arcade-bevel hover:bg-ink hover:text-cream transition-colors"
+            className="w-11 h-11 border border-ink rounded-btn arcade-bevel hover:bg-ink hover:text-cream transition-colors"
             style={{ fontSize: 10 }}
           >
             ×
@@ -363,7 +363,7 @@ export function ArModal() {
               : phase === "init"
                 ? "INITIALIZING…"
                 : phase === "scan"
-                  ? "SCANNING FACE MESH…"
+                  ? "SCANNING…"
                   : !snapped
                     ? "CAP PLACED"
                     : !anchorLocked
@@ -392,7 +392,9 @@ export function ArModal() {
                 aria-hidden
               />
 
-              <div className="flex items-center gap-1 flex-1 min-w-0">
+              <div
+                className={`items-center gap-1 flex-1 min-w-0 ${isError ? "hidden" : "hidden sm:flex"}`}
+              >
                 {steps.map((s, i) => {
                   const done = i < activeIdx || (i === 3 && anchorLocked);
                   const active = i === activeIdx && !(i === 3 && anchorLocked);
@@ -609,7 +611,7 @@ export function ArModal() {
                 style={{ fontSize: 24 }}
                 aria-hidden
               >
-                <PixelIcon name="warning" size={36} />
+                <PixelIcon name="warning" size={45} />
               </div>
               <p style={{ fontSize: 11, letterSpacing: 2 }}>{errorCopy.title}</p>
               <p

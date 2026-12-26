@@ -1,5 +1,5 @@
-// Interactive 3D WebGL Canvas for Franky's Merino Wool Cap
-// Built with Three.js: Procedural 3D beanie mesh with knit texture, ribbed cuff, and 360-degree rotation.
+// Interactive 3D WebGL canvas for Franky's merino wool cap.
+// Built with Three.js: a procedural low-poly cap (crown, panel seams, curved brim) that rotates 360 degrees.
 
 import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
@@ -45,7 +45,8 @@ export function Cap3DViewer({
       0.1,
       100,
     );
-    camera.position.set(0, 1.2, 3.8);
+    camera.position.set(0, 1.3, 3.7);
+    camera.lookAt(0, -0.3, 0); // Aim below the cap so it clears the drag hint
 
     // WebGL Renderer
     const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
@@ -82,38 +83,62 @@ export function Cap3DViewer({
       flatShading: true, // Retro low-poly arcade look
     });
 
-    const cuffMat = new THREE.MeshStandardMaterial({
-      color: capColor.clone().multiplyScalar(0.9),
+    bodyMat.side = THREE.DoubleSide; // The open underside shows when tilted
+
+    const trimMat = new THREE.MeshStandardMaterial({
+      color: capColor.clone().multiplyScalar(0.75),
       roughness: 0.95,
       metalness: 0.05,
       flatShading: true,
     });
 
-    // 1. Cap Crown (Dome)
-    const domeGeo = new THREE.SphereGeometry(1.0, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55);
-    const domeMesh = new THREE.Mesh(domeGeo, bodyMat);
-    domeMesh.position.y = 0.2;
-    capGroup.add(domeMesh);
+    // Offset so crown + brim spin around their shared center
+    const model = new THREE.Group();
+    model.position.set(0, -0.4, -0.3);
+    capGroup.add(model);
 
-    // 2. Folded Cuff (Torus / Cylinder)
-    const cuffGeo = new THREE.CylinderGeometry(1.02, 1.04, 0.45, 24, 2);
-    const cuffMesh = new THREE.Mesh(cuffGeo, cuffMat);
-    cuffMesh.position.y = 0.05;
-    capGroup.add(cuffMesh);
+    // 1. Crown, slightly longer front to back
+    const crown = new THREE.Group();
+    crown.scale.set(1, 0.95, 1.12);
+    model.add(crown);
+    const domeGeo = new THREE.SphereGeometry(1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+    crown.add(new THREE.Mesh(domeGeo, bodyMat));
 
-    // 3. Top Wool Seam Button (Pompom / Arcade Stitch)
-    const buttonGeo = new THREE.SphereGeometry(0.12, 12, 10);
-    const buttonMesh = new THREE.Mesh(buttonGeo, cuffMat);
-    buttonMesh.position.y = 1.18;
-    capGroup.add(buttonMesh);
+    // 2. Panel seams over the crown
+    const seamGeo = new THREE.TorusGeometry(1, 0.014, 6, 32, Math.PI);
+    for (const angle of [Math.PI / 6, Math.PI / 2, (Math.PI * 5) / 6]) {
+      const seam = new THREE.Mesh(seamGeo, trimMat);
+      seam.rotation.y = angle;
+      crown.add(seam);
+    }
 
-    // Center & slight tilt
-    capGroup.position.y = -0.3;
-    capGroup.rotation.x = 0.25;
+    // 3. Top button
+    const buttonGeo = new THREE.SphereGeometry(0.09, 12, 8);
+    const buttonMesh = new THREE.Mesh(buttonGeo, trimMat);
+    buttonMesh.position.y = 0.97;
+    model.add(buttonMesh);
+
+    // 4. Brim: a flat box wrapped around the front of the crown, sides curving down
+    const brimGeo = new THREE.BoxGeometry(2, 0.05, 1, 20, 1, 6);
+    const brimPos = brimGeo.attributes.position;
+    for (let i = 0; i < brimPos.count; i++) {
+      const across = brimPos.getX(i); // -1..1, side to side
+      const out = brimPos.getZ(i) + 0.5; // 0 at the crown, 1 at the front edge
+      const angle = across * 1.25;
+      const x = Math.sin(angle) * (0.98 + 0.04 * out);
+      const reach = out * Math.sqrt(1 - across * across); // tapers to 0 at both ends
+      const z = Math.cos(angle) * 1.1 + reach * 0.75;
+      brimPos.setXYZ(i, x, brimPos.getY(i) + 0.03 - reach * (0.08 + 0.3 * x * x), z);
+    }
+    model.add(new THREE.Mesh(brimGeo, bodyMat));
+
+    // Start at the same three-quarter angle as the product photos
+    capGroup.rotation.set(0.15, -0.6, 0);
 
     // Orbit / Drag Controls
-    let targetRotationY = 0;
-    let targetRotationX = 0.25;
+    let targetRotationY = -0.6;
+    let targetRotationX = 0.15;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let isPointerDown = false;
     let prevPointerX = 0;
     let prevPointerY = 0;
@@ -156,7 +181,7 @@ export function Cap3DViewer({
       }
 
       // Auto rotation when idle
-      if (!isPointerDown) {
+      if (!isPointerDown && !reducedMotion) {
         targetRotationY += 0.006;
       }
 
@@ -198,10 +223,11 @@ export function Cap3DViewer({
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);
       domeGeo.dispose();
-      cuffGeo.dispose();
+      seamGeo.dispose();
+      brimGeo.dispose();
       buttonGeo.dispose();
       bodyMat.dispose();
-      cuffMat.dispose();
+      trimMat.dispose();
       renderer.dispose();
       if (container.contains(domEl)) {
         container.removeChild(domEl);

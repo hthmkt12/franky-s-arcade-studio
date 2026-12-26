@@ -181,7 +181,7 @@ function ProductPage() {
               <button
                 type="button"
                 onClick={() => setView3D((v) => !v)}
-                className={`border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active transition-all ${
+                className={`border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active ${
                   view3D ? "bg-ink text-cream" : "bg-cream text-ink hover:bg-marquee"
                 }`}
                 style={{ fontFamily: "var(--font-arcade)", fontSize: 10, letterSpacing: 2 }}
@@ -195,7 +195,7 @@ function ProductPage() {
               <button
                 type="button"
                 onClick={() => openArModal({ name: product.name, image: product.image.url })}
-                className="bg-cream border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active hover:bg-marquee transition-all"
+                className="bg-cream border-2 border-ink rounded-btn px-4 py-2 shadow-arcade-sm arcade-btn-active hover:bg-marquee"
                 style={{ fontFamily: "var(--font-arcade)", fontSize: 10, letterSpacing: 2 }}
                 aria-label={`Try ${product.name} in AR`}
               >
@@ -258,7 +258,7 @@ function ProductPage() {
                   type="button"
                   onClick={() => setSize(s)}
                   aria-pressed={s === size}
-                  className={`px-4 h-11 rounded-btn border-2 border-ink arcade-btn-active font-bold transition-all ${
+                  className={`px-4 h-11 rounded-btn border-2 border-ink arcade-btn-active font-bold ${
                     s === activeSize
                       ? "bg-ink text-cream shadow-none"
                       : "bg-cream text-ink shadow-arcade-sm hover:bg-marquee"
@@ -303,7 +303,7 @@ function ProductPage() {
             type="button"
             disabled={!product.inStock}
             onClick={add}
-            className="w-full bg-buy text-white py-4 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed cursor-pointer font-bold transition-all"
+            className="w-full bg-buy text-white py-4 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed cursor-pointer font-bold"
             style={{ fontSize: 14, letterSpacing: 2 }}
           >
             {product.inStock ? "ADD TO CART" : "SOLD OUT"}

@@ -32,7 +32,7 @@ export function ErrorState({
       {onRetry && (
         <button
           onClick={onRetry}
-          className="bg-ink text-cream px-5 py-2.5 rounded-btn border-2 border-ink shadow-arcade-sm arcade-btn-active hover:bg-charcoal transition-all"
+          className="bg-ink text-cream px-5 py-2.5 rounded-btn border-2 border-ink shadow-arcade-sm arcade-btn-active hover:bg-charcoal"
           style={{ fontSize: 10, letterSpacing: 2 }}
         >
           RETRY

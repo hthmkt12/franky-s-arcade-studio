@@ -328,7 +328,7 @@ function CheckoutPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="bg-buy text-white py-4 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed font-bold transition-all min-h-[48px]"
+            className="bg-buy text-white py-4 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active disabled:bg-muted disabled:shadow-none disabled:cursor-not-allowed font-bold min-h-[48px]"
             style={{ fontFamily: "var(--font-arcade)", fontSize: 14, letterSpacing: 2 }}
           >
             {submitting ? "PROCESSING ORDER..." : "PLACE ORDER →"}

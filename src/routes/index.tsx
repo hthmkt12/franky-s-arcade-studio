@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { ErrorState } from "@/components/frankys/ErrorState";
 import { PixelHorse } from "@/components/frankys/PixelHorse";
+import { PixelIcon } from "@/components/frankys/PixelIcon";
 const Cap3DViewer = lazy(() =>
   import("@/components/frankys/Cap3DViewer").then(({ Cap3DViewer }) => ({ default: Cap3DViewer })),
 );
@@ -119,39 +120,79 @@ function LandingPage() {
       <section className="border-b border-ink checker-warp">
         <div className="checker-warp-floor" aria-hidden />
         <div className="checker-warp-fade" aria-hidden />
-        <div className="relative max-w-6xl mx-auto px-4 py-10 md:py-16 flex flex-col items-center gap-6 text-center">
-          <div className="bg-cream border-2 border-ink rounded-card p-6 md:p-10 flex flex-col items-center gap-5 shadow-arcade-modal max-w-xl w-full">
-            <ViewModeToggle mode={viewMode} onChange={setViewMode} productName="FRANKY'S CAP" />
-
-            {viewMode === "3D" ? (
-              <Suspense
-                fallback={
-                  <div
-                    className="h-[220px] w-full checker-bg animate-pulse rounded-card border border-ink"
-                    aria-label="Loading 3D model"
-                  />
-                }
+        <div className="relative max-w-6xl mx-auto px-4 py-8 md:py-14">
+          <div className="bg-cream border-2 border-ink rounded-card p-6 md:p-10 shadow-arcade-modal grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div className="flex flex-col items-center md:items-start gap-5 text-center md:text-left min-w-0">
+              <h1
+                style={{
+                  fontFamily: "var(--font-arcade)",
+                  fontSize: "clamp(32px, 5vw, 60px)",
+                  letterSpacing: 3,
+                  lineHeight: 1.2,
+                }}
+                className="text-ink font-bold"
               >
-                <Cap3DViewer colorHex="#faa21f" />
-              </Suspense>
-            ) : (
-              <PixelHorse size={12} />
-            )}
+                PRESS START
+              </h1>
+              <p
+                className="max-w-md text-charcoal font-medium"
+                style={{ fontFamily: "VT323, monospace", fontSize: 24, lineHeight: 1.4 }}
+              >
+                Handmade merino wool caps from Portugal. Arcade-shop energy, none of the chrome.
+              </p>
+              <div className="flex flex-wrap gap-3 justify-center md:justify-start">
+                <Link
+                  to="/shop"
+                  preload="intent"
+                  onClick={() => arcadeAudio.playBeep(440)}
+                  className="bg-buy text-white px-7 py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active hover:bg-buy/90 font-bold"
+                  style={{ fontFamily: "var(--font-arcade)", fontSize: 14, letterSpacing: 2 }}
+                >
+                  SHOP NOW
+                </Link>
+                <Link
+                  to="/about"
+                  preload="intent"
+                  onClick={() => arcadeAudio.playBeep(520)}
+                  className="bg-cream text-ink px-6 py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active hover:bg-marquee font-bold"
+                  style={{ fontFamily: "var(--font-arcade)", fontSize: 14, letterSpacing: 2 }}
+                >
+                  OUR STORY
+                </Link>
+              </div>
+            </div>
 
-            <div className="flex flex-col items-center gap-2">
+            <div className="flex flex-col items-center gap-4 min-w-0">
+              <ViewModeToggle mode={viewMode} onChange={setViewMode} productName="FRANKY'S CAP" />
+
+              <div className="w-full h-[260px] flex items-center justify-center">
+                {viewMode === "3D" ? (
+                  <Suspense
+                    fallback={
+                      <div
+                        className="h-full w-full checker-bg animate-pulse rounded-card border border-ink"
+                        aria-label="Loading 3D model"
+                      />
+                    }
+                  >
+                    <Cap3DViewer colorHex="#faa21f" className="h-[260px]" />
+                  </Suspense>
+                ) : (
+                  <PixelHorse size={12} />
+                )}
+              </div>
+
               <div className="flex gap-2 flex-wrap justify-center">
                 <button
                   type="button"
                   onClick={handleInsertCoin}
-                  className={`px-4 py-2 rounded-pill border-2 border-ink shadow-arcade-sm arcade-btn-active flex items-center gap-2 cursor-pointer transition-all duration-300 ${
-                    coinInserted
-                      ? "bg-buy text-cream animate-pulse"
-                      : "bg-marquee text-ink hover:scale-105"
+                  className={`px-4 min-h-11 rounded-pill border-2 border-ink shadow-arcade-sm arcade-btn-active flex items-center gap-2 cursor-pointer ${
+                    coinInserted ? "bg-buy text-cream animate-pulse" : "bg-marquee text-ink"
                   }`}
-                  style={{ fontFamily: "var(--font-arcade)", fontSize: 11, letterSpacing: 2 }}
+                  style={{ fontFamily: "var(--font-arcade)", fontSize: 11, letterSpacing: 1 }}
                 >
-                  <span>🪙</span>
-                  <span>{coinInserted ? "COIN INSERTED: 1-UP!" : "INSERT COIN [CLICK]"}</span>
+                  <PixelIcon name="coin" />
+                  <span>{coinInserted ? "1-UP! 10% OFF" : "INSERT COIN"}</span>
                 </button>
 
                 <button
@@ -160,51 +201,13 @@ function LandingPage() {
                     arcadeAudio.playBeep(480);
                     setRunnerOpen(true);
                   }}
-                  className="px-4 py-2 rounded-pill border-2 border-ink bg-cream hover:bg-ink hover:text-cream shadow-arcade-sm arcade-btn-active flex items-center gap-2 cursor-pointer transition-all duration-300"
-                  style={{ fontFamily: "var(--font-arcade)", fontSize: 11, letterSpacing: 2 }}
+                  className="px-4 min-h-11 rounded-pill border-2 border-ink bg-cream hover:bg-ink hover:text-cream shadow-arcade-sm arcade-btn-active flex items-center gap-2 cursor-pointer"
+                  style={{ fontFamily: "var(--font-arcade)", fontSize: 11, letterSpacing: 1 }}
                 >
-                  <span>🎮</span>
+                  <PixelIcon name="gamepad" />
                   <span>PLAY RUNNER</span>
                 </button>
               </div>
-            </div>
-
-            <h1
-              style={{
-                fontFamily: "var(--font-arcade)",
-                fontSize: "clamp(24px, 5vw, 42px)",
-                letterSpacing: 3,
-                lineHeight: 1.2,
-              }}
-              className="text-ink font-bold drop-shadow-sm"
-            >
-              PRESS START
-            </h1>
-            <p
-              className="max-w-md text-charcoal font-medium"
-              style={{ fontFamily: "VT323, monospace", fontSize: 22, lineHeight: 1.4 }}
-            >
-              Handmade merino wool caps from Portugal. Arcade-shop energy, none of the chrome.
-            </p>
-            <div className="flex flex-wrap gap-3 justify-center mt-2">
-              <Link
-                to="/shop"
-                preload="intent"
-                onClick={() => arcadeAudio.playBeep(440)}
-                className="bg-buy text-white px-7 py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active hover:bg-buy/90 font-bold"
-                style={{ fontFamily: "var(--font-arcade)", fontSize: 12, letterSpacing: 2 }}
-              >
-                SHOP NOW
-              </Link>
-              <Link
-                to="/about"
-                preload="intent"
-                onClick={() => arcadeAudio.playBeep(520)}
-                className="bg-cream text-ink px-7 py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active hover:bg-marquee font-bold"
-                style={{ fontFamily: "var(--font-arcade)", fontSize: 12, letterSpacing: 2 }}
-              >
-                OUR STORY
-              </Link>
             </div>
           </div>
         </div>

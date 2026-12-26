@@ -171,6 +171,55 @@ export const Route = createFileRoute("/api/orders")({
         const { signOrderToken } = await import("@/lib/server-crypto");
         const guestToken = signOrderToken(created.id, draft.customer.email);
 
+        let stripeSessionUrl: string | null = null;
+        try {
+          const { createStripeSession } = await import("@/lib/stripe.server");
+          const origin = new URL(request.url).origin;
+          const session = await createStripeSession({
+            orderId: created.id,
+            orderNumber: created.number,
+            customerEmail: draft.customer.email,
+            items: draft.items.map((it) => {
+              const p = productById.get(it.productId)!;
+              return {
+                name: p.name,
+                unitPriceCents: p.price_cents,
+                qty: it.qty,
+                size: it.size,
+              };
+            }),
+            shippingCents,
+            discountCents,
+            currency,
+            successUrl: `${origin}/checkout/success/${created.id}?token=${guestToken}&session_id={CHECKOUT_SESSION_ID}`,
+            cancelUrl: `${origin}/checkout`,
+          });
+          stripeSessionUrl = session.url;
+        } catch (stripeErr) {
+          console.error("[api/orders] Stripe session creation failed", stripeErr);
+          // Fail-closed: in production ANY Stripe failure must be an error.
+          // The old check (`production && STRIPE_SECRET_KEY`) was wrong exactly
+          // when the key was missing, so the order was returned as 201 pending
+          // and checkout showed ORDER CONFIRMED without any payment.
+          if (process.env.NODE_ENV === "production") {
+            // create_order_tx already committed the stock reservation; give it back.
+            const { error: releaseErr } = await supabaseAdmin.rpc("release_order_tx", {
+              p_order_id: created.id,
+            });
+            if (releaseErr) {
+              console.error("[api/orders] release_order_tx failed, stock still reserved", {
+                orderId: created.id,
+                error: releaseErr,
+              });
+            }
+            return json(
+              { code: "payment_init_failed", message: "Could not initialize payment" },
+              502,
+            );
+          }
+        }
+
+        // Sent only after payment init, so a cancelled order is never announced.
         // Send confirmation email asynchronously. Never allowed to break the
         // order: email is log-only when RESEND_API_KEY is absent (see email.server.ts).
         import("@/lib/email.server")
@@ -205,44 +254,6 @@ export const Route = createFileRoute("/api/orders")({
           .catch((err) => {
             console.error("[api/orders] Confirmation email skipped", err);
           });
-
-        let stripeSessionUrl: string | null = null;
-        try {
-          const { createStripeSession } = await import("@/lib/stripe.server");
-          const origin = new URL(request.url).origin;
-          const session = await createStripeSession({
-            orderId: created.id,
-            orderNumber: created.number,
-            customerEmail: draft.customer.email,
-            items: draft.items.map((it) => {
-              const p = productById.get(it.productId)!;
-              return {
-                name: p.name,
-                unitPriceCents: p.price_cents,
-                qty: it.qty,
-                size: it.size,
-              };
-            }),
-            shippingCents,
-            discountCents,
-            currency,
-            successUrl: `${origin}/checkout/success/${created.id}?token=${guestToken}&session_id={CHECKOUT_SESSION_ID}`,
-            cancelUrl: `${origin}/checkout`,
-          });
-          stripeSessionUrl = session.url;
-        } catch (stripeErr) {
-          console.error("[api/orders] Stripe session creation failed", stripeErr);
-          // Fail-closed: in production ANY Stripe failure must be an error.
-          // The old check (`production && STRIPE_SECRET_KEY`) was wrong exactly
-          // when the key was missing, so the order was returned as 201 pending
-          // and checkout showed ORDER CONFIRMED without any payment.
-          if (process.env.NODE_ENV === "production") {
-            return json(
-              { code: "payment_init_failed", message: "Could not initialize payment" },
-              502,
-            );
-          }
-        }
 
         const order: Order = {
           id: created.id,

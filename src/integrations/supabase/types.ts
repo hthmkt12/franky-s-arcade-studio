@@ -274,6 +274,12 @@ export type Database = {
         };
         Returns: boolean;
       };
+      release_order_tx: {
+        Args: {
+          p_order_id: string;
+        };
+        Returns: boolean;
+      };
     };
     Enums: {
       app_role: "admin" | "staff" | "user";

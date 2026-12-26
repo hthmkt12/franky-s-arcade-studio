@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { arcadeAudio } from "@/lib/audio/arcade-audio";
 import { PixelHorse } from "./PixelHorse";
+import { PixelIcon } from "./PixelIcon";
 
 interface PixelRunnerProps {
   isOpen: boolean;
@@ -219,11 +220,11 @@ export function PixelRunnerModal({ isOpen, onClose }: PixelRunnerProps) {
             <button
               type="button"
               onClick={() => setActiveTab("game")}
-              className={`px-3 py-1.5 rounded-btn border border-ink arcade-bevel text-xs ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-btn border border-ink arcade-bevel text-xs ${
                 activeTab === "game" ? "bg-marquee text-ink font-bold" : "bg-cream text-muted"
               }`}
             >
-              🎮 RUNNER
+              <PixelIcon name="gamepad" /> RUNNER
             </button>
             <button
               type="button"
@@ -231,13 +232,13 @@ export function PixelRunnerModal({ isOpen, onClose }: PixelRunnerProps) {
                 setActiveTab("leaderboard");
                 void fetchLeaderboard();
               }}
-              className={`px-3 py-1.5 rounded-btn border border-ink arcade-bevel text-xs ${
+              className={`flex items-center gap-2 px-3 py-1.5 rounded-btn border border-ink arcade-bevel text-xs ${
                 activeTab === "leaderboard"
                   ? "bg-marquee text-ink font-bold"
                   : "bg-cream text-muted"
               }`}
             >
-              🏆 HALL OF FAME
+              <PixelIcon name="trophy" /> HALL OF FAME
             </button>
           </div>
           <button

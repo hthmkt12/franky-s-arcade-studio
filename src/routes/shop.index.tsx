@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState, useEffect } from "react";
 
 import { ErrorState } from "@/components/frankys/ErrorState";
+import { PixelIcon, type PixelIconName } from "@/components/frankys/PixelIcon";
 import { VariantCard } from "@/components/frankys/VariantCard";
 import { trackEvent } from "@/lib/analytics";
 import { arcadeAudio } from "@/lib/audio/arcade-audio";
@@ -37,12 +38,12 @@ export const Route = createFileRoute("/shop/")({
 type SortKey = "default" | "price-asc" | "price-desc" | "name";
 type CategoryFilter = "all" | ProductCategory;
 
-const CATEGORIES: { key: CategoryFilter; label: string; icon: string }[] = [
-  { key: "all", label: "ALL MERCH", icon: "★" },
-  { key: "caps", label: "CAPS", icon: "🧢" },
-  { key: "hoodies", label: "HOODIES", icon: "🧥" },
-  { key: "totes", label: "TOTES", icon: "👜" },
-  { key: "pins", label: "PINS", icon: "🪙" },
+const CATEGORIES: { key: CategoryFilter; label: string; icon?: PixelIconName }[] = [
+  { key: "all", label: "ALL MERCH" },
+  { key: "caps", label: "CAPS", icon: "caps" },
+  { key: "hoodies", label: "HOODIES", icon: "hoodies" },
+  { key: "totes", label: "TOTES", icon: "totes" },
+  { key: "pins", label: "PINS", icon: "pins" },
 ];
 
 const SORTS: { key: SortKey; label: string }[] = [
@@ -131,13 +132,13 @@ function ShopPage() {
               type="button"
               aria-pressed={category === cat.key}
               onClick={() => handleCategoryChange(cat.key)}
-              className={`px-4 py-2.5 rounded-btn border-2 border-ink shadow-arcade-sm arcade-btn-active flex items-center gap-2 transition-all ${
+              className={`px-4 min-h-11 rounded-btn border-2 border-ink shadow-arcade-sm arcade-btn-active flex items-center gap-2 ${
                 category === cat.key
                   ? "bg-marquee text-ink font-bold shadow-arcade"
                   : "bg-cream text-ink hover:bg-marquee"
               }`}
             >
-              <span>{cat.icon}</span>
+              {cat.icon && <PixelIcon name={cat.icon} />}
               <span>{cat.label}</span>
             </button>
           ))}
@@ -156,7 +157,7 @@ function ShopPage() {
                 type="button"
                 aria-pressed={sort === s.key}
                 onClick={() => setSort(s.key)}
-                className={`px-3 py-1.5 rounded-btn border border-ink arcade-btn-active transition-all ${
+                className={`px-3 py-1.5 rounded-btn border border-ink arcade-btn-active ${
                   sort === s.key
                     ? "bg-ink text-cream font-bold shadow-arcade-sm"
                     : "bg-cream hover:bg-marquee text-ink"
@@ -169,7 +170,7 @@ function ShopPage() {
               type="button"
               aria-pressed={inStockOnly}
               onClick={() => setInStockOnly((v: boolean) => !v)}
-              className={`px-3 py-1.5 rounded-btn border-2 border-ink arcade-btn-active sm:ml-auto transition-all ${
+              className={`px-3 py-1.5 rounded-btn border-2 border-ink arcade-btn-active sm:ml-auto ${
                 inStockOnly
                   ? "bg-buy text-white font-bold shadow-arcade-sm"
                   : "bg-cream hover:bg-marquee text-ink"

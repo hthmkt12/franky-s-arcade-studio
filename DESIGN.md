@@ -119,6 +119,7 @@
 
 - **Do** keep hard borders and shadows crisp; pixel art requires clean edge definitions.
 - **Do** use uppercase for headings, labels, and buttons in the arcade font.
+- **Do** use `PixelIcon` (`src/components/frankys/PixelIcon.tsx`) for icons, never emoji: emoji look different on every device.
 - **Do** preserve audio feedback on interactive triggers (with mute option saved in localStorage).
 - **Do** provide smooth fallback images (WebP) for the 3D Cap Viewer on low-end devices.
 - **Do** maintain a minimum touch target size of 44x44px on mobile devices.

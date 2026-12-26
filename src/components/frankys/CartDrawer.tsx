@@ -265,7 +265,7 @@ export function CartDrawer() {
               <Link
                 to="/checkout"
                 onClick={handleProceedCheckout}
-                className="mt-3 bg-buy text-white py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active text-center font-bold tracking-wider hover:bg-buy/90 transition-all flex items-center justify-center min-h-[44px]"
+                className="mt-3 bg-buy text-white py-3.5 rounded-btn border-2 border-ink shadow-arcade arcade-btn-active text-center font-bold tracking-wider hover:bg-buy/90 flex items-center justify-center min-h-[44px]"
                 style={{ fontSize: 12, letterSpacing: 2 }}
               >
                 PROCEED TO CHECKOUT →
@@ -305,8 +305,8 @@ function FreeShippingBar({ subtotalCents }: { subtotalCents: number }) {
         aria-label="Free shipping progress"
       >
         <div
-          className="h-full bg-buy transition-all duration-300"
-          style={{ width: `${progressPercent}%` }}
+          className="h-full bg-buy origin-left transition-transform duration-300"
+          style={{ transform: `scaleX(${progressPercent / 100})` }}
         />
       </div>
       <p

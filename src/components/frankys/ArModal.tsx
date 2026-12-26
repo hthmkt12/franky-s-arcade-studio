@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { PixelHorse } from "./PixelHorse";
+import { PixelIcon } from "./PixelIcon";
 import type { ArDetail } from "./modal-events";
 
 type Phase = "idle" | "init" | "scan" | "done" | "error";
@@ -10,7 +11,7 @@ const ERROR_COPY: Record<ErrorKind, { title: string; steps: string[] }> = {
   denied: {
     title: "CAMERA ACCESS DENIED",
     steps: [
-      "1. CLICK THE 🔒 / CAMERA ICON IN THE ADDRESS BAR",
+      "1. CLICK THE LOCK / CAMERA ICON IN THE ADDRESS BAR",
       '2. SET CAMERA TO "ALLOW" FOR THIS SITE',
       "3. RELOAD THE PAGE, THEN PRESS RETRY",
     ],
@@ -405,7 +406,7 @@ export function ArModal() {
                           whiteSpace: "nowrap",
                         }}
                       >
-                        {done && !active ? "▣" : active ? "▶" : "□"} {s.label}
+                        {done && !active ? "▣" : active ? "►" : "□"} {s.label}
                       </span>
                       {i < steps.length - 1 && (
                         <span
@@ -608,7 +609,7 @@ export function ArModal() {
                 style={{ fontSize: 24 }}
                 aria-hidden
               >
-                ⚠
+                <PixelIcon name="warning" size={36} />
               </div>
               <p style={{ fontSize: 11, letterSpacing: 2 }}>{errorCopy.title}</p>
               <p

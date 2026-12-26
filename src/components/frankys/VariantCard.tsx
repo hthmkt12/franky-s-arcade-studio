@@ -34,7 +34,7 @@ export function VariantCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="border-2 border-ink rounded-card overflow-hidden flex flex-col bg-cream shadow-arcade transition-all duration-150 hover:-translate-y-1 hover:shadow-arcade-lg">
+    <div className="border-2 border-ink rounded-card overflow-hidden flex flex-col bg-cream shadow-arcade transition-[translate,box-shadow] duration-150 hover:-translate-y-1 hover:shadow-arcade-lg">
       <Link
         to="/shop/$slug"
         params={{ slug: product.slug }}
@@ -94,7 +94,7 @@ export function VariantCard({ product }: { product: Product }) {
                 type="button"
                 onClick={() => setSize(s)}
                 aria-pressed={s === size}
-                className={`min-w-11 h-11 px-1.5 font-arcade rounded-btn border-2 border-ink arcade-btn-active transition-all ${
+                className={`min-w-11 h-11 px-1.5 font-arcade rounded-btn border-2 border-ink arcade-btn-active ${
                   s === size
                     ? "bg-ink text-cream shadow-none"
                     : "bg-cream text-ink shadow-arcade-sm hover:bg-marquee"

@@ -1,4 +1,4 @@
-// 12x12 pixel icons, drawn in the same "#" grid style as PixelHorse.
+// Square pixel icons (12x12 unless noted), drawn in the same "#" grid style as PixelHorse.
 const ICONS = {
   coin: [
     "............",
@@ -126,19 +126,23 @@ const ICONS = {
     ".....#......",
     "............",
   ],
+  // 15x15: at 12x12 the "!" reads as the letter A
   warning: [
-    ".....##.....",
-    ".....##.....",
-    "....####....",
-    "....#..#....",
-    "...##..##...",
-    "...##..##...",
-    "..###..###..",
-    "..########..",
-    ".####..####.",
-    ".####..####.",
-    "############",
-    "............",
+    ".......#.......",
+    "......###......",
+    "......#.#......",
+    ".....##.##.....",
+    ".....#...#.....",
+    "....##.#.##....",
+    "....#..#..#....",
+    "...##..#..##...",
+    "...#...#...#...",
+    "..##...#...##..",
+    "..#.........#..",
+    ".##....#....##.",
+    ".#...........#.",
+    "###############",
+    "...............",
   ],
 } as const;
 
@@ -151,7 +155,7 @@ export function PixelIcon({ name, size = 24 }: { name: PixelIconName; size?: num
       aria-hidden="true"
       width={size}
       height={size}
-      viewBox="0 0 12 12"
+      viewBox={`0 0 ${ICONS[name].length} ${ICONS[name].length}`}
       fill="currentColor"
       shapeRendering="crispEdges"
       className="shrink-0"

@@ -99,11 +99,11 @@ export function SizeGuideModal() {
     >
       <div
         ref={panelRef}
-        className="relative w-full max-w-md bg-cream border-2 border-ink rounded-card arcade-bevel animate-scale-in"
+        className="relative w-full max-w-md max-h-full overflow-y-auto bg-cream border-2 border-ink rounded-card arcade-bevel animate-scale-in"
         onClick={(e) => e.stopPropagation()}
       >
         <div
-          className="flex items-center justify-between border-b-2 border-ink px-3 py-2"
+          className="sticky top-0 z-20 bg-cream flex items-center justify-between border-b-2 border-ink px-3 py-1"
           style={{ fontSize: 10, letterSpacing: 2 }}
         >
           <span>◉ SIZE GUIDE</span>
@@ -111,7 +111,7 @@ export function SizeGuideModal() {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close"
-            className="w-7 h-7 border border-ink rounded-btn arcade-bevel hover:bg-ink hover:text-cream transition-colors"
+            className="w-11 h-11 border border-ink rounded-btn arcade-bevel hover:bg-ink hover:text-cream transition-colors"
             style={{ fontSize: 10 }}
           >
             ×

@@ -26,3 +26,8 @@ export function resolveProductImage(url: string): string {
   const key = url.slice("asset:".length);
   return ASSETS[key] ?? FALLBACK;
 }
+
+/** False when a resolved product image is only the "PHOTO SOON" placeholder. */
+export function hasProductPhoto(resolvedUrl: string): boolean {
+  return resolvedUrl !== FALLBACK;
+}

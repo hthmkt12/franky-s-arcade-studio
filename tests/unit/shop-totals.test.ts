@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { resolveProductImage } from "@/lib/api/product-images";
+import { hasProductPhoto, resolveProductImage } from "@/lib/api/product-images";
 import { computeTotals, formatPrice } from "@/lib/api/shop";
 import type { CartLine, Product } from "@/lib/api/types";
 
@@ -131,6 +131,8 @@ describe("computeTotals & shop calculations", () => {
 
   it("never shows another product's photo for an unknown image key", () => {
     const placeholder = resolveProductImage("asset:hoodie-black");
+    expect(hasProductPhoto(placeholder)).toBe(false);
+    expect(hasProductPhoto(resolveProductImage("asset:black"))).toBe(true);
     for (const key of ["black", "green", "ochre", "navy", "red"]) {
       expect(placeholder).not.toBe(resolveProductImage(`asset:${key}`));
     }

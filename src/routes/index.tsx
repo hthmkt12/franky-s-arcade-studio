@@ -18,6 +18,7 @@ import { arcadeAudio } from "@/lib/audio/arcade-audio";
 import { trackEvent } from "@/lib/analytics";
 
 import { ViewModeToggle, type ViewMode } from "@/components/frankys/ViewModeToggle";
+import { hasProductPhoto } from "@/lib/api/product-images";
 import { formatPrice, getProducts } from "@/lib/api/shop";
 
 export const Route = createFileRoute("/")({
@@ -49,7 +50,8 @@ function LandingPage() {
     isError,
     refetch,
   } = useQuery({ queryKey: ["products"], queryFn: getProducts });
-  const featured = products?.filter((p) => p.inStock).slice(0, 3) ?? [];
+  const featured =
+    products?.filter((p) => p.inStock && hasProductPhoto(p.image.url)).slice(0, 3) ?? [];
 
   const [viewMode, setViewMode] = useState<ViewMode>("3D");
   const [coinInserted, setCoinInserted] = useState(false);

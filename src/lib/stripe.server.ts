@@ -34,9 +34,8 @@ export interface CheckoutSessionOptions {
 // checkout flow (src/routes/api/orders.ts) and uses Stripe TEST keys only —
 // no live payments. The simulated session below is dev-only; in production
 // a missing key throws and orders.ts returns 502 instead of confirming
-// an unpaid order. Discounts are applied via a dynamic coupon when
-// createStripeSession succeeds; if coupon creation fails, the session
-// is still created without the discount (see the catch below).
+// an unpaid order. Discounts are applied via a dynamic coupon; if it cannot
+// be created, no session is created either.
 export async function createStripeSession(
   opts: CheckoutSessionOptions,
 ): Promise<{ url: string; id: string }> {
@@ -80,17 +79,15 @@ export async function createStripeSession(
 
   let discounts: Stripe.Checkout.SessionCreateParams.Discount[] | undefined;
   if (opts.discountCents && opts.discountCents > 0) {
-    try {
-      const coupon = await stripe.coupons.create({
-        amount_off: opts.discountCents,
-        currency: opts.currency.toLowerCase(),
-        duration: "once",
-        name: "Arcade Cheat Code Discount",
-      });
-      discounts = [{ coupon: coupon.id }];
-    } catch (err) {
-      console.error("[stripe] Could not create dynamic coupon for discount", err);
-    }
+    // A failure here must stop checkout: without the coupon the customer pays the
+    // full price and the webhook rejects the payment as an amount mismatch.
+    const coupon = await stripe.coupons.create({
+      amount_off: opts.discountCents,
+      currency: opts.currency.toLowerCase(),
+      duration: "once",
+      name: "Arcade Cheat Code Discount",
+    });
+    discounts = [{ coupon: coupon.id }];
   }
 
   const session = await stripe.checkout.sessions.create({
@@ -106,6 +103,8 @@ export async function createStripeSession(
     discounts,
     success_url: opts.successUrl,
     cancel_url: opts.cancelUrl,
+    // Stock is reserved until the session expires. Stripe allows 30 min to 24 h.
+    expires_at: Math.floor(Date.now() / 1000) + 60 * 60,
   });
 
   return {

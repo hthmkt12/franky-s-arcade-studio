@@ -252,6 +252,12 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      cancel_order_tx: {
+        Args: {
+          p_order_id: string;
+        };
+        Returns: boolean;
+      };
       create_order_tx: {
         Args: {
           p_currency: string;

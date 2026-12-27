@@ -180,6 +180,9 @@ function OrdersPanel() {
       toast.success("ORDER UPDATED");
       setShippingForm(null);
       void qc.invalidateQueries({ queryKey: ["admin", "orders"] });
+      // Cancelling returns stock.
+      void qc.invalidateQueries({ queryKey: ["admin", "stock"] });
+      void qc.invalidateQueries({ queryKey: ["products"] });
     },
     onError: (e) => toast.error((e as Error).message.toUpperCase()),
   });
@@ -191,7 +194,10 @@ function OrdersPanel() {
   ) => {
     if (targetStatus === "shipped") {
       setShippingForm({ id: orderId, trackingNumber: "", carrier: "CTT Express" });
-    } else {
+    } else if (
+      targetStatus !== "cancelled" ||
+      window.confirm("Cancel this order? This cannot be undone and does not refund the customer.")
+    ) {
       statusMutation.mutate({ id: orderId, status: targetStatus });
     }
   };
@@ -305,7 +311,9 @@ function OrdersPanel() {
                     <button
                       key={s}
                       onClick={() => handleStatusClick(o.id, o.status, s)}
-                      disabled={statusMutation.isPending || o.status === s}
+                      disabled={
+                        statusMutation.isPending || o.status === s || o.status === "cancelled"
+                      }
                       className={`px-2 py-1.5 rounded-pill border arcade-bevel ${
                         o.status === s ? "bg-ink text-cream border-ink" : "border-pixel"
                       }`}

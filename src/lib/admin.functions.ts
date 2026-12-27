@@ -121,6 +121,17 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
   )
   .handler(async ({ context, data }) => {
     await requireAdmin(context);
+
+    if (data.status === "cancelled") {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { error } = await supabaseAdmin.rpc("cancel_order_tx", { p_order_id: data.id });
+      if (error) {
+        console.error("[Admin Order Cancel Error]", { orderId: data.id, error });
+        throw new Error("Could not cancel order");
+      }
+      return;
+    }
+
     const updatePayload: {
       status: string;
       tracking_number?: string | null;
@@ -137,11 +148,13 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
       .from("orders")
       .update(updatePayload)
       .eq("id", data.id)
+      // Its stock is already back on sale, so a cancelled order cannot be reopened.
+      .neq("status", "cancelled")
       .select("id, number, status, customer_name, customer_email, tracking_number, carrier")
       .maybeSingle();
 
     if (error) throw new Error("Could not update order");
-    if (!row) throw new Error("Order not found or not permitted");
+    if (!row) throw new Error("Order not found or already cancelled");
 
     // Dispatch shipped email when order is marked shipped and tracking is present
     if (data.status === "shipped" && row.tracking_number && row.customer_email) {
@@ -162,8 +175,6 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
         })
         .catch((err) => console.error("[Admin Order Dispatch Error]", err));
     }
-
-    return row;
   });
 
 export const listStock = createServerFn({ method: "GET" })

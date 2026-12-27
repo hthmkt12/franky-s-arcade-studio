@@ -100,3 +100,4 @@ Zero-download 8-bit sound generator leveraging browser `AudioContext` and native
 - **Webhook Processing (`src/routes/api/webhooks.stripe.ts`)**:
   - Validates `stripe-signature` header via `stripe.webhooks.constructEvent`.
   - Updates order status in Supabase `orders` table to `paid` upon `checkout.session.completed`.
+  - Cancels the order and returns its stock upon `checkout.session.expired`.

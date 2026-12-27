@@ -332,4 +332,32 @@ describe("POST /api/webhooks/stripe", () => {
     const body = (await res.json()) as { code: string };
     expect(body.code).toBe("payment_not_paid");
   });
+
+  it.each([
+    { name: "releases the order", result: { data: true, error: null }, status: 200 },
+    { name: "accepts a redelivery", result: { data: false, error: null }, status: 200 },
+    {
+      name: "returns 500 so Stripe retries when the release fails",
+      result: { data: null, error: { message: "db down" } },
+      status: 500,
+    },
+  ])("checkout.session.expired: $name", async ({ result, status }) => {
+    const rawPayload = JSON.stringify({
+      id: "evt_expired_1",
+      type: "checkout.session.expired",
+      data: { object: { client_reference_id: "order_456", payment_status: "unpaid" } },
+    });
+    const rpc = vi.fn().mockResolvedValue(result);
+    vi.doMock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { rpc } }));
+
+    const req = new Request("http://localhost:3000/api/webhooks/stripe", {
+      method: "POST",
+      headers: { "stripe-signature": generateStripeSignature(rawPayload, secret) },
+      body: rawPayload,
+    });
+
+    const res = await handler({ request: req } as unknown as { request: Request });
+    expect(res.status).toBe(status);
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("release_order_tx", { p_order_id: "order_456" });
+  });
 });

@@ -56,7 +56,7 @@ Hướng dẫn triển khai **Franky's Arcade Studio** lên **Vercel** (Producti
 1. Stripe Dashboard ➔ **Developers** ➔ **API keys**: copy `sk_test_...` → set `STRIPE_SECRET_KEY` trên Vercel.
 2. **Developers** ➔ **Webhooks** ➔ **Add endpoint**:
    - **Endpoint URL**: `https://<your-project>.vercel.app/api/webhooks/stripe`
-   - **Select events**: `checkout.session.completed`
+   - **Select events**: `checkout.session.completed`, `checkout.session.expired` (trả hàng về kho khi khách bỏ ngang; cần migration `20261226143500_add_release_order_tx.sql`)
    - Copy **Signing secret** (`whsec_...`) → set `STRIPE_WEBHOOK_SECRET` trên Vercel → redeploy.
 3. E2E: đặt 1 đơn trên site → thanh toán bằng card test `4242 4242 4242 4242` → kiểm tra order chuyển sang `paid` trong Supabase ≤60s và receipt hiển thị đúng.
 
@@ -74,6 +74,7 @@ Hướng dẫn triển khai **Franky's Arcade Studio** lên **Vercel** (Producti
 - [ ] `/robots.txt` và `/sitemap.xml` dùng `VITE_APP_URL` thật (không phải `localhost:3000`).
 - [ ] `/api/checkout` trả Stripe session thật (không phải `sim_cs_...`).
 - [ ] Stripe webhook: event `checkout.session.completed` → order `paid` ≤60s; gửi trùng event là no-op.
+- [ ] Stripe webhook: event `checkout.session.expired` → order `pending` thành `cancelled`, `stock_qty` tăng lại.
 - [ ] Không có secret nào trong git (`git ls-files`).
 
 ---

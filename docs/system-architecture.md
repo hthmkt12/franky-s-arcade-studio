@@ -76,4 +76,5 @@ Guest checkouts allow friction-free purchases without creating an account. Secur
 2. Sets `client_reference_id` and metadata with `order_id` and `order_number`.
 3. Webhook endpoint `POST /api/webhooks/stripe` (`src/routes/api/webhooks.stripe.ts`) verifies `stripe-signature` with `STRIPE_WEBHOOK_SECRET`.
 4. On `checkout.session.completed`, server updates order status to `paid` in Supabase using the service role admin client.
-5. On `checkout.session.expired`, server calls `release_order_tx` to cancel the pending order and return its reserved stock.
+5. On `checkout.session.expired`, server calls `release_order_tx` to cancel the pending order and return its reserved stock. Sessions expire after 1 hour.
+6. Cancelling an order in the staff console calls `cancel_order_tx`: stock returns for pending and paid orders, not for shipped ones. It is final and does not refund the customer.

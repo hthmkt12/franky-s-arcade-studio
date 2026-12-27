@@ -117,27 +117,21 @@ describe("createStripeSession", () => {
       discounts: [{ coupon: "cou_arcade_test_123" }],
       success_url: sampleOpts.successUrl,
       cancel_url: sampleOpts.cancelUrl,
+      expires_at: expect.any(Number),
     });
+    const holdSeconds = sessionSpy.mock.calls[0][0]!.expires_at! - Date.now() / 1000;
+    expect(Math.abs(holdSeconds - 3600)).toBeLessThan(10);
 
     expect(res.id).toBe("cs_test_mock_session_456");
     expect(res.url).toBe("https://checkout.stripe.com/c/pay/cs_test_mock_session_456");
   });
 
-  it("handles coupon creation failure without crashing the checkout session", async () => {
+  it("creates no session when the discount coupon fails, so nobody pays full price", async () => {
     process.env.STRIPE_SECRET_KEY = "sk_test_mock_valid_key";
-
     vi.spyOn(stripe.coupons, "create").mockRejectedValue(new Error("Stripe rate limit on coupons"));
+    const sessionSpy = vi.spyOn(stripe.checkout.sessions, "create");
 
-    const mockSession = {
-      id: "cs_test_mock_session_fallback",
-      url: "https://checkout.stripe.com/c/pay/cs_test_mock_session_fallback",
-    };
-
-    vi.spyOn(stripe.checkout.sessions, "create").mockResolvedValue(
-      mockSession as unknown as Awaited<ReturnType<typeof stripe.checkout.sessions.create>>,
-    );
-
-    const res = await createStripeSession(sampleOpts);
-    expect(res.id).toBe("cs_test_mock_session_fallback");
+    await expect(createStripeSession(sampleOpts)).rejects.toThrow("Stripe rate limit on coupons");
+    expect(sessionSpy).not.toHaveBeenCalled();
   });
 });

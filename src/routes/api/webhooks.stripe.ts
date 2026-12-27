@@ -62,6 +62,27 @@ export const Route = createFileRoute("/api/webhooks/stripe")({
           return json({ received: true });
         }
 
+        // The customer left without paying: cancel the order and return its stock.
+        // release_order_tx only touches pending orders, so redelivery is harmless.
+        if (event.type === "checkout.session.expired") {
+          const session = event.data.object;
+          const orderId = session.client_reference_id || session.metadata?.order_id;
+
+          if (orderId) {
+            const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+            const { error } = await supabaseAdmin.rpc("release_order_tx", { p_order_id: orderId });
+            if (error) {
+              console.error("[api/webhooks/stripe] release_order_tx failed, stock still reserved", {
+                orderId,
+                error,
+              });
+              // A 5xx makes Stripe deliver the event again.
+              return json({ code: "release_failed", message: "Could not release stock" }, 500);
+            }
+          }
+          return json({ received: true });
+        }
+
         if (event.type === "checkout.session.completed") {
           const session = event.data.object;
           const orderId = session.client_reference_id || session.metadata?.order_id;
